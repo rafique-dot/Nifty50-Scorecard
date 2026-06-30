@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NIFTY 50 Fundamental Scorecard</title>
+<meta name="description" content="All 50 NIFTY index stocks ranked by a composite fundamental score — ROE, ROCE, growth, debt and valuation. Educational screening tool, not investment advice.">
+<style>
+:root{
+  --bg:#f7f6f2; --surface:#ffffff; --surface-1:#f1efe9; --surface-0:#eceae3;
+  --text-primary:#16160f; --text-secondary:#5c5b52; --text-muted:#8c8a7e;
+  --border:#e2e0d6; --border-strong:#c9c7b9; --radius:8px;
+  --accent:#185fa5;
+}
+[data-theme="dark"]{
+  --bg:#15140f; --surface:#1d1c16; --surface-1:#23221b; --surface-0:#0f0e0a;
+  --text-primary:#f3f2ec; --text-secondary:#b3b1a3; --text-muted:#807e72;
+  --border:#322f24; --border-strong:#46432f;
+  --accent:#7ab2e8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  background:var(--bg);color:var(--text-primary);font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:1080px;margin:0 auto;padding:0 20px 64px}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 0;border-bottom:1px solid var(--border);margin-bottom:8px;
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.brand .mark{width:22px;height:22px;border-radius:6px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700}
+.theme-toggle{
+  font-size:12px;height:32px;padding:0 12px;border-radius:var(--radius);
+  border:1px solid var(--border-strong);background:var(--surface);color:var(--text-primary);
+  cursor:pointer;
+}
+.theme-toggle:hover{background:var(--surface-1)}
+.hero{padding:2rem 0 0.5rem}
+.hero h1{font-size:26px;font-weight:600;letter-spacing:-0.01em}
+.hero p{font-size:14px;color:var(--text-secondary);margin-top:6px;max-width:640px}
+.hdr{padding:1.25rem 0 0.5rem}
+.hdr h1{font-size:18px;font-weight:600}
+.hdr p{font-size:12px;color:var(--text-secondary);margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:0.9rem 0}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
+.stat-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px}
+.stat-val{font-size:20px;font-weight:600;margin-top:3px}
+.stat-sub{font-size:10px;color:var(--text-secondary);margin-top:1px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:0.75rem 0;align-items:center}
+.controls input,.controls select{
+  font-size:13px;height:34px;padding:0 10px;border-radius:var(--radius);
+  border:1px solid var(--border-strong);background:var(--surface);color:var(--text-primary);
+}
+.controls input{width:220px}
+.legend{display:flex;gap:16px;margin:0.5rem 0 0.9rem;font-size:12px;color:var(--text-secondary);flex-wrap:wrap;align-items:center}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{
+  background:var(--surface-1);color:var(--text-secondary);font-weight:600;
+  padding:10px 12px;text-align:left;font-size:11px;white-space:nowrap;
+  cursor:pointer;user-select:none;position:sticky;top:0;
+  text-transform:uppercase;letter-spacing:0.3px;
+}
+th:hover{color:var(--text-primary)}
+th .arr{font-size:9px;margin-left:3px;opacity:0.5}
+td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface-1)}
+.name{font-weight:600;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.ticker{display:block;font-size:10px;color:var(--text-muted);font-weight:400}
+.psu-badge{font-size:9px;color:#185fa5;background:#e8f0fe;padding:1px 5px;border-radius:6px;margin-left:4px}
+[data-theme="dark"] .psu-badge{color:#9ec6f2;background:#16314f}
+.pill{font-size:10px;padding:3px 8px;border-radius:10px;white-space:nowrap;font-weight:500}
+.score-wrap{display:flex;align-items:center;gap:7px}
+.score-num{font-weight:600;min-width:24px}
+.score-bar-bg{width:72px;height:5px;background:var(--surface-0);border-radius:3px;overflow:hidden;flex-shrink:0}
+.score-bar{height:100%;border-radius:3px}
+.badge{font-size:10px;padding:3px 8px;border-radius:8px;font-weight:600}
+.g{background:#def7ec;color:#057a55}
+.o{background:#fdf6b2;color:#9a6400}
+.r{background:#fde8e8;color:#c81e1e}
+[data-theme="dark"] .g{background:#0d3327;color:#5fd9a4}
+[data-theme="dark"] .o{background:#3a2c06;color:#f0c350}
+[data-theme="dark"] .r{background:#3a1414;color:#f29b9b}
+.bull{color:#057a55;font-weight:600}
+.bear{color:#c81e1e;font-weight:600}
+.warn{color:#9a6400;font-weight:600}
+[data-theme="dark"] .bull{color:#5fd9a4}
+[data-theme="dark"] .bear{color:#f29b9b}
+[data-theme="dark"] .warn{color:#f0c350}
+.flag{color:#c81e1e}
+.note{
+  font-size:12px;color:var(--text-secondary);background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;
+  line-height:1.65;margin-top:1.25rem;
+}
+.note strong{color:var(--text-primary)}
+.footer{margin-top:2.5rem;padding-top:1.25rem;border-top:1px solid var(--border);font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+@media (max-width:640px){
+  .hero h1{font-size:21px}
+  .controls input{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="topbar">
+    <div class="brand"><span class="mark">N50</span>NIFTY 50 Scorecard</div>
+    <button class="theme-toggle" id="themeToggle" type="button">Dark mode</button>
+  </div>
+
+  <div class="hero">
+    <h1>NIFTY 50 fundamental scorecard</h1>
+    <p>All 50 NIFTY index stocks ranked by a composite fundamental score across return on equity, return on capital employed, revenue growth, balance sheet health, and valuation. Filter, search, and sort below.</p>
+  </div>
+
+  <div class="hdr">
+    <p id="subtitle">Data as of <span id="data-date">30 Jun 2026</span> · Sources: Screener.in, Tickertape, Moneycontrol</p>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="controls">
+    <input type="text" id="search" placeholder="Search company or ticker…" oninput="render()">
+    <select id="sectorFilter" onchange="render()">
+      <option value="">All sectors</option>
+      <option>Banking & Finance</option><option>IT</option><option>FMCG</option>
+      <option>Auto</option><option>Pharma</option><option>Energy & Oil</option>
+      <option>Metals</option><option>Infra & Cement</option><option>Telecom</option>
+      <option>Capital Goods</option><option>Healthcare</option><option>Insurance</option>
+      <option>Consumer</option>
+    </select>
+    <select id="tierFilter" onchange="render()">
+      <option value="">All quality tiers</option>
+      <option>Strong</option><option>Moderate</option><option>Weak</option>
+    </select>
+  </div>
+
+  <div class="legend">
+    <span><span class="dot" style="background:#057a55"></span>Strong (score ≥ 62)</span>
+    <span><span class="dot" style="background:#9a6400"></span>Moderate (42–61)</span>
+    <span><span class="dot" style="background:#c81e1e"></span>Weak (below 42)</span>
+    <span style="color:var(--text-muted)">· Click any column header to sort</span>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th onclick="sb('rank')"># <span class="arr" id="a-rank">↑</span></th>
+          <th>Company</th>
+          <th onclick="sb('s')">Sector <span class="arr" id="a-s"></span></th>
+          <th onclick="sb('score')">Score <span class="arr" id="a-score"></span></th>
+          <th onclick="sb('roe')">ROE% <span class="arr" id="a-roe"></span></th>
+          <th onclick="sb('roce')">ROCE% <span class="arr" id="a-roce"></span></th>
+          <th onclick="sb('pe')">P/E <span class="arr" id="a-pe"></span></th>
+          <th onclick="sb('pb')">P/B <span class="arr" id="a-pb"></span></th>
+          <th onclick="sb('de')">D/E <span class="arr" id="a-de"></span></th>
+          <th onclick="sb('growth')">Rev 3Y% <span class="arr" id="a-growth"></span></th>
+          <th onclick="sb('prom')">Prom% <span class="arr" id="a-prom"></span></th>
+          <th>Quality</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <strong>Educational only — not investment advice.</strong> Composite score weights ROE (30%), ROCE (20%), revenue growth (20%), balance sheet health (15%), and valuation (15%). Banks and insurance companies use adjusted sector norms (ROE replaces ROCE, P/B substitutes for P/E). Sector-specific contexts differ — a bank's ROE of 15% and an FMCG company's ROE of 15% mean different things in their respective industries. Several figures are compiled from the most recently disclosed annual fundamentals rather than a single live feed. Verify all figures independently before any financial decision. The decision is always yours.
+  </div>
+
+  <div class="footer">
+    <span>Built with public NIFTY 50 fundamentals · not affiliated with NSE Indices</span>
+    <span id="genDate"></span>
+  </div>
+
+</div>
+
+<script>
+const STOCK_DATA = [
+{n:"Reliance Industries",t:"RELIANCE",s:"Energy & Oil",roe:9.5,roce:10.3,pe:22.5,pb:2.1,de:0.4,growth:8,prom:50.1,mc:1753411,pledged:0,psu:false},
+{n:"HDFC Bank",t:"HDFCBANK",s:"Banking & Finance",roe:13.8,roce:13.8,pe:16.2,pb:2.1,de:null,growth:16,prom:0,mc:1230412,pledged:0,psu:false},
+{n:"Bharti Airtel",t:"BHARTIARTL",s:"Telecom",roe:21.4,roce:18.5,pe:39.6,pb:8.4,de:1.1,growth:18,prom:54.8,mc:1135087,pledged:0,psu:false},
+{n:"ICICI Bank",t:"ICICIBANK",s:"Banking & Finance",roe:17.8,roce:17.8,pe:18.3,pb:3.1,de:null,growth:14,prom:0,mc:992864,pledged:0,psu:false},
+{n:"State Bank of India",t:"SBIN",s:"Banking & Finance",roe:16.5,roce:16.5,pe:11.5,pb:1.6,de:null,growth:9,prom:57.5,mc:959061,pledged:0,psu:true},
+{n:"TCS",t:"TCS",s:"IT",roe:51.5,roce:63.0,pe:14.2,pb:7.1,de:0.0,growth:7,prom:71.7,mc:742432,pledged:0,psu:false},
+{n:"Bajaj Finance",t:"BAJFINANCE",s:"Banking & Finance",roe:18.9,roce:10.8,pe:32.2,pb:5.4,de:null,growth:25,prom:54.7,mc:618486,pledged:0,psu:false},
+{n:"Larsen & Toubro",t:"LT",s:"Infra & Cement",roe:14.2,roce:14.6,pe:35.0,pb:4.6,de:0.9,growth:14,prom:0,mc:573603,pledged:0,psu:false},
+{n:"Infosys",t:"INFY",s:"IT",roe:29.8,roce:40.0,pe:13.6,pb:4.1,de:0.1,growth:6,prom:13.0,mc:410647,pledged:0,psu:false},
+{n:"Adani Ports",t:"ADANIPORTS",s:"Infra & Cement",roe:18.6,roce:14.1,pe:31.8,pb:5.5,de:0.7,growth:24,prom:65.9,mc:412224,pledged:0,psu:false},
+{n:"Kotak Mahindra Bank",t:"KOTAKBANK",s:"Banking & Finance",roe:13.2,roce:6.9,pe:20.5,pb:2.5,de:null,growth:11,prom:25.8,mc:390607,pledged:0,psu:false},
+{n:"Adani Enterprises",t:"ADANIENT",s:"Infra & Cement",roe:7.5,roce:5.8,pe:48.0,pb:3.5,de:1.6,growth:18,prom:71.9,mc:388502,pledged:0,psu:false},
+{n:"Titan Company",t:"TITAN",s:"Consumer",roe:32.1,roce:25.8,pe:75.0,pb:21.5,de:0.5,growth:18,prom:51.9,mc:386187,pledged:0,psu:false},
+{n:"Mahindra & Mahindra",t:"M&M",s:"Auto",roe:18.5,roce:15.5,pe:21.9,pb:4.6,de:0.4,growth:17,prom:18.7,mc:386476,pledged:0,psu:false},
+{n:"ITC",t:"ITC",s:"FMCG",roe:28.0,roce:38.9,pe:17.3,pb:5.5,de:0.0,growth:6,prom:0,mc:362039,pledged:0,psu:false},
+{n:"NTPC",t:"NTPC",s:"Energy & Oil",roe:12.6,roce:8.3,pe:12.7,pb:1.7,de:1.4,growth:8,prom:51.1,mc:342874,pledged:0,psu:true},
+{n:"UltraTech Cement",t:"ULTRACEMCO",s:"Infra & Cement",roe:9.7,roce:12.8,pe:40.2,pb:4.1,de:0.3,growth:14,prom:60.4,mc:332545,pledged:0,psu:false},
+{n:"ONGC",t:"ONGC",s:"Energy & Oil",roe:11.8,roce:14.2,pe:6.9,pb:0.8,de:0.3,growth:4,prom:58.9,mc:289598,pledged:0,psu:true},
+{n:"Bharat Electronics",t:"BEL",s:"Capital Goods",roe:27.5,roce:36.5,pe:49.5,pb:13.2,de:0.0,growth:18,prom:51.1,mc:299993,pledged:0,psu:true},
+{n:"JSW Steel",t:"JSWSTEEL",s:"Metals",roe:11.6,roce:10.9,pe:33.1,pb:3.5,de:1.4,growth:13,prom:43.2,mc:301402,pledged:0,psu:false},
+{n:"HCL Technologies",t:"HCLTECH",s:"IT",roe:23.5,roce:30.6,pe:17.0,pb:4.6,de:0.1,growth:6,prom:58.4,mc:294623,pledged:0,psu:false},
+{n:"Hindustan Unilever",t:"HINDUNILVR",s:"FMCG",roe:18.5,roce:28.4,pe:32.8,pb:9.8,de:0.0,growth:5,prom:61.9,mc:498348,pledged:0,psu:false},
+{n:"Sun Pharma",t:"SUNPHARMA",s:"Pharma",roe:15.8,roce:20.5,pe:36.3,pb:6.0,de:0.1,growth:11,prom:54.5,mc:452359,pledged:0,psu:false},
+{n:"Maruti Suzuki",t:"MARUTI",s:"Auto",roe:14.5,roce:19.0,pe:29.3,pb:4.1,de:0.0,growth:13,prom:58.3,mc:430070,pledged:0,psu:false},
+{n:"Asian Paints",t:"ASIANPAINT",s:"FMCG",roe:22.5,roce:28.5,pe:48.0,pb:10.5,de:0.1,growth:2,prom:52.6,mc:222000,pledged:0,psu:false},
+{n:"Axis Bank",t:"AXISBANK",s:"Banking & Finance",roe:15.5,roce:6.2,pe:16.1,pb:2.1,de:null,growth:10,prom:0,mc:424355,pledged:0,psu:false},
+{n:"Bajaj Auto",t:"BAJAJ-AUTO",s:"Auto",roe:25.5,roce:30.0,pe:30.5,pb:7.5,de:0.0,growth:12,prom:53.3,mc:230000,pledged:0,psu:false},
+{n:"Eicher Motors",t:"EICHERMOT",s:"Auto",roe:24.0,roce:28.5,pe:32.0,pb:7.0,de:0.0,growth:14,prom:49.2,mc:165000,pledged:0,psu:false},
+{n:"Tata Motors",t:"TATAMOTORS",s:"Auto",roe:13.0,roce:13.5,pe:14.5,pb:2.8,de:0.7,growth:3,prom:42.6,mc:264000,pledged:0,psu:false},
+{n:"Bajaj Finserv",t:"BAJAJFINSV",s:"Insurance",roe:14.8,roce:14.8,pe:32.5,pb:4.5,de:null,growth:18,prom:60.0,mc:265000,pledged:0,psu:false},
+{n:"Power Grid",t:"POWERGRID",s:"Energy & Oil",roe:24.5,roce:14.0,pe:17.5,pb:4.2,de:1.5,growth:6,prom:51.3,mc:262000,pledged:0,psu:true},
+{n:"Nestle India",t:"NESTLEIND",s:"FMCG",roe:36.0,roce:48.0,pe:62.0,pb:22.0,de:0.0,growth:7,prom:62.8,mc:233000,pledged:0,psu:false},
+{n:"Hero MotoCorp",t:"HEROMOTOCO",s:"Auto",roe:24.5,roce:28.5,pe:18.5,pb:4.3,de:0.0,growth:10,prom:34.6,mc:91000,pledged:0,psu:false},
+{n:"Grasim Industries",t:"GRASIM",s:"Infra & Cement",roe:7.5,roce:8.0,pe:28.0,pb:1.9,de:0.5,growth:12,prom:42.2,mc:130000,pledged:0,psu:false},
+{n:"SBI Life Insurance",t:"SBILIFE",s:"Insurance",roe:16.5,roce:16.5,pe:65.0,pb:9.5,de:null,growth:15,prom:55.5,mc:152000,pledged:0,psu:false},
+{n:"HDFC Life Insurance",t:"HDFCLIFE",s:"Insurance",roe:13.0,roce:13.0,pe:75.0,pb:8.0,de:null,growth:13,prom:50.4,mc:138000,pledged:0,psu:false},
+{n:"Cipla",t:"CIPLA",s:"Pharma",roe:16.5,roce:19.5,pe:23.5,pb:3.7,de:0.0,growth:8,prom:33.5,mc:118000,pledged:0,psu:false},
+{n:"Dr Reddy's",t:"DRREDDY",s:"Pharma",roe:17.5,roce:19.0,pe:18.5,pb:3.0,de:0.0,growth:9,prom:25.6,mc:103000,pledged:0,psu:false},
+{n:"Apollo Hospitals",t:"APOLLOHOSP",s:"Healthcare",roe:13.5,roce:13.0,pe:62.0,pb:8.5,de:0.4,growth:15,prom:29.3,mc:96000,pledged:0,psu:false},
+{n:"Max Healthcare",t:"MAXHEALTH",s:"Healthcare",roe:14.5,roce:15.0,pe:60.0,pb:8.0,de:0.1,growth:20,prom:25.5,mc:97000,pledged:0,psu:false},
+{n:"Hindalco",t:"HINDALCO",s:"Metals",roe:13.5,roce:12.0,pe:9.5,pb:1.3,de:0.5,growth:13,prom:34.6,mc:155000,pledged:0,psu:false},
+{n:"Tata Steel",t:"TATASTEEL",s:"Metals",roe:6.5,roce:8.5,pe:30.0,pb:1.7,de:0.7,growth:6,prom:33.9,mc:248000,pledged:0,psu:false},
+{n:"Coal India",t:"COALINDIA",s:"Energy & Oil",roe:34.0,roce:42.0,pe:7.0,pb:2.4,de:0.0,growth:2,prom:63.1,mc:215000,pledged:0,psu:true},
+{n:"BPCL",t:"BPCL",s:"Energy & Oil",roe:18.5,roce:19.0,pe:8.5,pb:1.6,de:0.4,growth:5,prom:52.98,mc:135000,pledged:0,psu:true},
+{n:"IndusInd Bank",t:"INDUSINDBK",s:"Banking & Finance",roe:5.5,roce:5.5,pe:14.0,pb:0.7,de:null,growth:-3,prom:16.0,mc:62000,pledged:0,psu:false},
+{n:"Shriram Finance",t:"SHRIRAMFIN",s:"Banking & Finance",roe:15.5,roce:15.5,pe:12.5,pb:1.9,de:null,growth:16,prom:25.4,mc:115000,pledged:0,psu:false},
+{n:"Eternal (Zomato)",t:"ETERNAL",s:"Consumer",roe:3.5,roce:4.0,pe:160.0,pb:5.8,de:0.0,growth:55,prom:0,mc:215000,pledged:0,psu:false},
+{n:"Tata Consumer Products",t:"TATACONSUM",s:"FMCG",roe:9.5,roce:11.0,pe:62.0,pb:5.5,de:0.3,growth:13,prom:34.4,mc:97000,pledged:0,psu:false},
+{n:"Tech Mahindra",t:"TECHM",s:"IT",roe:18.5,roce:23.0,pe:28.0,pb:5.0,de:0.0,growth:3,prom:33.9,mc:142000,pledged:0,psu:false},
+{n:"Wipro",t:"WIPRO",s:"IT",roe:17.0,roce:21.5,pe:21.5,pb:3.3,de:0.1,growth:1,prom:72.9,mc:248000,pledged:0,psu:false}
+];
+
+const SECTOR_COLORS = {
+  "Banking & Finance": ["#e8f0fe","#1a56db"],
+  "IT":               ["#e0f2fe","#0369a1"],
+  "FMCG":             ["#dcfce7","#166534"],
+  "Auto":             ["#fef9c3","#854d0e"],
+  "Pharma":           ["#fce7f3","#9d174d"],
+  "Energy & Oil":     ["#ffedd5","#9a3412"],
+  "Metals":           ["#f3f4f6","#374151"],
+  "Infra & Cement":   ["#fef3c7","#92400e"],
+  "Telecom":          ["#ede9fe","#5b21b6"],
+  "Capital Goods":    ["#dbeafe","#1e40af"],
+  "Healthcare":       ["#d1fae5","#065f46"],
+  "Insurance":        ["#fdf4ff","#86198f"],
+  "Consumer":         ["#fff7ed","#7c2d12"],
+};
+
+const SECTOR_COLORS_DARK = {
+  "Banking & Finance": ["#173356","#9ec6f2"],
+  "IT":               ["#0d3045","#7fcafa"],
+  "FMCG":             ["#0f2e1f","#6fd99a"],
+  "Auto":             ["#3a2f08","#f0c350"],
+  "Pharma":           ["#3a1228","#f0a4cb"],
+  "Energy & Oil":     ["#3a1d08","#f5b685"],
+  "Metals":           ["#26282e","#c4c8d2"],
+  "Infra & Cement":   ["#352a08","#f0cd7a"],
+  "Telecom":          ["#251c45","#c1b3f5"],
+  "Capital Goods":    ["#11264a","#9bc2f5"],
+  "Healthcare":       ["#0c2e23","#7fe0bd"],
+  "Insurance":        ["#2e0f33","#e9a9f5"],
+  "Consumer":         ["#33220f","#f5c596"],
+};
+
+const IS_BANK = s => ["Banking & Finance","Insurance"].includes(s);
+
+function calcScore(d) {
+  const roeS  = Math.min(d.roe / 30, 1) * 30;
+  const roceS = Math.min((IS_BANK(d.s) ? d.roe : d.roce) / 35, 1) * 20;
+  const growS = Math.min(d.growth / 20, 1) * 20;
+  const deS   = IS_BANK(d.s) ? 7.5
+              : d.de === null ? 7.5
+              : Math.max(0, 1 - d.de / 3) * 15;
+  const peAdj = IS_BANK(d.s) ? d.pb * 8 : d.pe;
+  const valS  = Math.max(0, 1 - Math.max(0, (peAdj - 15) / 60)) * 15;
+  return Math.round(roeS + roceS + growS + deS + valS);
+}
+
+function tier(sc) {
+  return sc >= 62 ? "Strong" : sc >= 42 ? "Moderate" : "Weak";
+}
+
+function tierCls(sc) {
+  return sc >= 62 ? "g" : sc >= 42 ? "o" : "r";
+}
+
+function barColor(sc) {
+  return sc >= 62 ? "#057a55" : sc >= 42 ? "#9a6400" : "#c81e1e";
+}
+
+function pill(s) {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const palette = isDark ? SECTOR_COLORS_DARK : SECTOR_COLORS;
+  const [bg, cl] = palette[s] || (isDark ? ["#23221b","#b3b1a3"] : ["#f3f4f6","#374151"]);
+  return `<span class="pill" style="background:${bg};color:${cl}">${s}</span>`;
+}
+
+function fmt(v, dec=1) {
+  if (v === null || v === undefined) return "—";
+  return Number(v).toFixed(dec);
+}
+
+const data = STOCK_DATA.map(d => ({...d, score: calcScore(d)}))
+  .sort((a, b) => b.score - a.score)
+  .map((d, i) => ({...d, rank: i + 1}));
+
+let sortKey = "rank", sortDir = 1;
+
+function sb(k) {
+  if (sortKey === k) { sortDir *= -1; }
+  else { sortKey = k; sortDir = ["rank","pe","pb","de"].includes(k) ? 1 : -1; }
+  document.querySelectorAll("th .arr").forEach(el => el.textContent = "");
+  const el = document.getElementById("a-" + k);
+  if (el) el.textContent = sortDir === 1 ? "↑" : "↓";
+  render();
+}
+
+function render() {
+  const q    = (document.getElementById("search").value || "").toLowerCase();
+  const sec  = document.getElementById("sectorFilter").value;
+  const tier_ = document.getElementById("tierFilter").value;
+
+  let rows = [...data];
+  if (q)     rows = rows.filter(d => d.n.toLowerCase().includes(q) || d.t.toLowerCase().includes(q));
+  if (sec)   rows = rows.filter(d => d.s === sec);
+  if (tier_) rows = rows.filter(d => tier(d.score) === tier_);
+
+  rows.sort((a, b) => {
+    const av = a[sortKey], bv = b[sortKey];
+    if (av === null && bv === null) return 0;
+    if (av === null) return 1;
+    if (bv === null) return -1;
+    if (typeof av === "string") return sortDir * av.localeCompare(bv);
+    return sortDir * (av - bv);
+  });
+
+  const strong = data.filter(d => tier(d.score) === "Strong").length;
+  const mod    = data.filter(d => tier(d.score) === "Moderate").length;
+  const weak   = data.filter(d => tier(d.score) === "Weak").length;
+  const avg    = Math.round(data.reduce((a, d) => a + d.score, 0) / data.length);
+
+  document.getElementById("stats").innerHTML = [
+    ["Total ranked", data.length, "NIFTY 50 stocks", ""],
+    ["Strong", strong, "Score ≥ 62", "#057a55"],
+    ["Moderate", mod, "Score 42–61", "#9a6400"],
+    ["Weak / watch", weak, "Score < 42", "#c81e1e"],
+    ["Avg score", avg, "Out of 100", ""],
+    ["Showing", rows.length, "matching rows", ""],
+  ].map(([label, val, sub, col]) =>
+    `<div class="stat"><div class="stat-label">${label}</div>
+     <div class="stat-val" style="${col?'color:'+col:''}">${val}</div>
+     <div class="stat-sub">${sub}</div></div>`
+  ).join("");
+
+  document.getElementById("tbody").innerHTML = rows.map(d => {
+    const sc = d.score;
+    const roeC  = d.roe  >= 20 ? "bull" : d.roe  >= 12 ? "warn" : "bear";
+    const roceC = d.roce >= 20 ? "bull" : d.roce >= 12 ? "warn" : "bear";
+    const grwC  = d.growth >= 15 ? "bull" : d.growth >= 7 ? "warn" : "bear";
+    const deC   = (IS_BANK(d.s) || d.de === null || d.de <= 1) ? "bull"
+                : d.de <= 2 ? "warn" : "bear";
+    const deDisp = IS_BANK(d.s) || d.de === null ? "N/A" : fmt(d.de) + "x";
+    const peDisp = IS_BANK(d.s) ? "~" + Math.round(d.pb * 8) + "x*" : fmt(d.pe, 0) + "x";
+    const pledgeFlag = d.pledged > 10 ? `<span class="flag" title="Pledging ${d.pledged}%">⚠</span>` : "";
+    const psuTag = d.psu ? `<span class="psu-badge">PSU</span>` : "";
+    return `<tr>
+      <td style="color:var(--text-muted);font-weight:600">${d.rank}</td>
+      <td><span class="name">${d.n}${psuTag}${pledgeFlag}<span class="ticker">${d.t}</span></span></td>
+      <td>${pill(d.s)}</td>
+      <td><div class="score-wrap">
+        <span class="score-num">${sc}</span>
+        <div class="score-bar-bg"><div class="score-bar" style="width:${sc}%;background:${barColor(sc)}"></div></div>
+      </div></td>
+      <td class="${roeC}">${fmt(d.roe, 0)}%</td>
+      <td class="${roceC}">${fmt(d.roce, 0)}%</td>
+      <td>${peDisp}</td>
+      <td>${fmt(d.pb, 1)}x</td>
+      <td class="${deC}">${deDisp}</td>
+      <td class="${grwC}">${fmt(d.growth, 0)}%</td>
+      <td>${fmt(d.prom, 1)}%</td>
+      <td><span class="badge ${tierCls(sc)}">${tier(sc)}</span></td>
+    </tr>`;
+  }).join("");
+}
+
+const themeToggle = document.getElementById('themeToggle');
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  themeToggle.textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
+  localStorage.setItem('n50-theme', theme);
+  render();
+}
+themeToggle.addEventListener('click', () => {
+  const current = document.documentElement.getAttribute('data-theme');
+  applyTheme(current === 'dark' ? 'light' : 'dark');
+});
+const savedTheme = localStorage.getItem('n50-theme')
+  || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+applyTheme(savedTheme);
+
+document.getElementById('genDate').textContent = 'Page generated ' + new Date().toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+
+render();
+document.getElementById("a-rank").textContent = "↑";
+</script>
+</body>
+</html>
